@@ -61,29 +61,34 @@ switchport access vlan 100
 
 
 Student VLAN:
+```
 interface range fa0/13-20
 switchport mode access
 switchport access vlan 110
-
+```
 
 Lab VLANs:
+```
 interface range fa0/21-24
 switchport mode access
 switchport access vlan 130 (East)
 switchport access vlan 140 (West)
-
+```
 
 ### 3.3 Trunk Ports (Edge <-> Core + Core <-> Core)
+```
 interface fa0/1
 switchport mode trunk
 switchport trunk allowed vlan 1,100,110,130,140
-
+```
 
 Core-to-core trunk:
+
+```
 interface gi0/1
 switchport mode trunk
 switchport trunk allowed vlan 1,100,110,130,140
-
+```
 
 ---
 
@@ -94,18 +99,22 @@ ip routing
 
 
 SVI configuration:
+```
 interface vlan 100
 ip address 10.24.10.1 255.255.255.0
-
+```
+```
 interface vlan 110
 ip address 10.24.8.1 255.255.254.0
-
+```
+```
 interface vlan 130
 ip address 10.24.12.1 255.255.255.192
-
+```
+```
 interface vlan 140
 ip address 10.24.12.65 255.255.255.192
-
+```
 
 Default gateways for PCs matched these SVI interfaces.
 
@@ -114,12 +123,13 @@ Default gateways for PCs matched these SVI interfaces.
 ## 5. Verification & Troubleshooting
 
 ### 5.1 Useful Commands
+```
 show vlan brief
 show interfaces trunk
 show cdp neighbors
 show ip interface brief
 ping
-
+```
 
 ### 5.2 Issues Encountered + Resolutions
 
@@ -145,6 +155,7 @@ Network achieved full end-to-end routing via East-Core.
 ---
 
 ## 7. Reference Command List
+```
 enable
 config t
 
@@ -168,7 +179,7 @@ show vlan brief
 show interfaces trunk
 show ip interface brief
 show cdp neighbors
-
+```
 
 ---
 
