@@ -1,61 +1,127 @@
+# Tech Journal — Lab 2-1  
+**Subnet Design + VLANs + Trunking + Inter-VLAN Routing**
+
+---
+
+## Date  
+`01/27/2026`
+
+## Student  
+**Suat Gungor**
+
+## Course  
+**NET-330 — Switching & Routing**
+
+---
+
+## 1. Objective
+
+Design and implement a multi-VLAN campus-style network with:
+
+- Subnetting from a `/16` block
+- VLAN assignments for different user groups
+- Trunking between edge and core switches
+- Inter-VLAN routing using a multilayer switch
+- Cross-campus connectivity between East and West segments
+
+Outcome: full end-to-end routing between all devices across all VLANs.
+
+---
+
+## 2. Addressing & Subnet Design
+
+Assigned network:
+
+10.x.0.0/16 (x = day of birth = 24 → 10.24.0.0/16)
+
+
+| VLAN | Name       | Hosts | Network          | Gateway         | Mask      |
+|------|------------|-------|------------------|-----------------|-----------|
+| 100  | FacStaff   | 250   | 10.24.10.0/24    | 10.24.10.1      | /24       |
+| 110  | Student    | 450   | 10.24.8.0/23     | 10.24.8.1       | /23       |
+| 130  | Lab1       | 35    | 10.24.12.0/26    | 10.24.12.1      | /26       |
+| 140  | Lab2       | 35    | 10.24.12.64/26   | 10.24.12.65     | /26       |
+| 1    | Default    | —     | —                | —               | —         |
+
+Subnetting chosen using “closest fit” strategy to meet host counts efficiently.
+
+---
+
+## 3. Switch Configuration Summary
+
+### 3.1 VLAN Creation (Edge + Core)
+
+```bash
+vlan 100
+vlan 110
+vlan 130
+vlan 140
+
+3.2 Access Ports (Edge Switches)
+
+interface range fa0/4-12
+ switchport mode access
+ switchport access vlan 100
+
+Additional ranges used for Student and Lab VLANs depending on side (East/West).
+
+3.3 Trunk Links (Edge <-> Core + Core <-> Core)
+
+interface fa0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 1,100,110,130,140
+
+Core-to-core used Gi0/1 with same VLAN allowances.
 <html>
 <body>
-<!--StartFragment--><h1 data-start="547" data-end="569"><strong data-start="549" data-end="569">1. Lab Objective</strong></h1>
-<p data-start="571" data-end="686">In this lab I designed and configured a multi-VLAN campus-style network using Cisco Packet Tracer. The goal was to:</p>
-<ul data-start="688" data-end="944">
-<li data-start="688" data-end="735">
-<p data-start="690" data-end="735">Subnet a given <code data-start="705" data-end="710">/16</code> address space into VLANs</p>
-</li>
-<li data-start="736" data-end="782">
-<p data-start="738" data-end="782">Configure edge switches for user VLAN access</p>
-</li>
-<li data-start="783" data-end="833">
-<p data-start="785" data-end="833">Configure core switches for trunking and routing</p>
-</li>
-<li data-start="834" data-end="880">
-<p data-start="836" data-end="880">Connect East &amp; West segments of the topology</p>
-</li>
-<li data-start="881" data-end="944">
-<p data-start="883" data-end="944">Verify full end-to-end connectivity across VLANs and switches</p>
-</li>
-</ul>
-<p data-start="946" data-end="1095">The final network allowed devices in different VLANs and physical locations to communicate through a multilayer core switch using inter-VLAN routing.</p>
-<hr data-start="1097" data-end="1100">
-<h1 data-start="1102" data-end="1128"><strong data-start="1104" data-end="1128">2. Addressing Design</strong></h1>
-<p data-start="1130" data-end="1149">Assigned network:</p>
-<pre class="overflow-visible! px-0!" data-start="1150" data-end="1206"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(--spacing(9)+var(--header-height))] @w-xl/main:top-9"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre!"><span><span><span class="hljs-number">10.</span></span><span>x</span><span><span class="hljs-number">.0</span></span><span><span class="hljs-number">.0</span></span><span>/</span><span><span class="hljs-number">16</span></span><span>  (x = </span><span><span class="hljs-type">birth</span></span><span> </span><span><span class="hljs-variable">day</span></span><span> </span><span><span class="hljs-operator">=</span></span><span> </span><span><span class="hljs-number">24</span></span><span> → </span><span><span class="hljs-number">10.24</span></span><span><span class="hljs-number">.0</span></span><span><span class="hljs-number">.0</span></span><span>/</span><span><span class="hljs-number">16</span></span><span>)
+<!--StartFragment--><h2 data-start="2179" data-end="2215">4. Multilayer Routing (East-Core)</h2>
+<p data-start="2217" data-end="2233">Enabled routing:</p>
+<pre class="overflow-visible! px-0!" data-start="2235" data-end="2257"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(--spacing(9)+var(--header-height))] @w-xl/main:top-9"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-bash"><span><span>ip routing
 </span></span></code></div></div></pre>
+<p data-start="2259" data-end="2275">SVIs configured:</p>
+<pre class="overflow-visible! px-0!" data-start="2277" data-end="2519"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(--spacing(9)+var(--header-height))] @w-xl/main:top-9"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-bash"><span><span>interface vlan 100
+ ip address 10.24.10.1 255.255.255.0
+
+interface vlan 110
+ ip address 10.24.8.1 255.255.254.0
+
+interface vlan 130
+ ip address 10.24.12.1 255.255.255.192
+
+interface vlan 140
+ ip address 10.24.12.65 255.255.255.192
+</span></span></code></div></div></pre>
+<p data-start="2521" data-end="2563">These became default gateways for devices.</p>
+<hr data-start="2565" data-end="2568">
+<h2 data-start="2570" data-end="2606">5. Verification &amp; Troubleshooting</h2>
+<h3 data-start="2608" data-end="2633">5.1 Key Commands Used</h3>
+<pre class="overflow-visible! px-0!" data-start="2635" data-end="2732"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(--spacing(9)+var(--header-height))] @w-xl/main:top-9"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-bash"><span><span>show vlan brief
+show interfaces trunk
+show cdp neighbors
+show ip interface brief
+ping
+</span></span></code></div></div></pre>
+<h3 data-start="2734" data-end="2774">5.2 Issues Encountered + Resolutions</h3>
 <div class="TyagGW_tableContainer"><div tabindex="-1" class="group TyagGW_tableWrapper flex flex-col-reverse w-fit">
-VLAN | Name | Hosts | Network | Gateway | Subnet Mask
--- | -- | -- | -- | -- | --
-100 | FacStaff | 250 | 10.24.10.0/24 | 10.24.10.1 | /24
-110 | Student | 450 | 10.24.8.0/23 | 10.24.8.1 | /23
-130 | Lab1 | 35 | 10.24.12.0/26 | 10.24.12.1 | /26
-140 | Lab2 | 35 | 10.24.12.64/26 | 10.24.12.65 | /26
-1 | Default | — | — | — | —
+Issue | Cause | Fix
+-- | -- | --
+PCs stuck in VLAN 1 | default VLAN access | reassigned to correct VLAN
+West side routing failure | VLANs missing on West-Core | created VLANs + trunk allowed
+Student pings failed | wrong switchport VLAN | moved to VLAN 110 ports
+Trunk not forwarding | VLANs not allowed | updated allowed vlan list
+Cross-campus pings failed | missing core-to-core trunk | configured Gi0/1 trunk
 
 </div></div>
-<hr data-start="3338" data-end="3341">
-<h1 data-start="3343" data-end="3365"><strong data-start="3345" data-end="3365">6. Final Results</strong></h1>
-<p data-start="3367" data-end="3504">✔ VLAN isolation working<br data-start="3391" data-end="3394">
-✔ Inter-VLAN routing working<br data-start="3422" data-end="3425">
-✔ East ↔ West connectivity verified<br data-start="3460" data-end="3463">
-✔ All devices successfully pinged across:</p>
-<ul data-start="3506" data-end="3600">
-<li data-start="3506" data-end="3537">
-<p data-start="3508" data-end="3537">same VLAN, different switches</p>
-</li>
-<li data-start="3538" data-end="3566">
-<p data-start="3540" data-end="3566">different VLANs, same side</p>
-</li>
-<li data-start="3567" data-end="3600">
-<p data-start="3569" data-end="3600">different VLANs, different side</p>
-</li>
-</ul>
-<p data-start="3602" data-end="3669">Network achieved full end-to-end communication through routed core.</p>
-<hr data-start="3671" data-end="3674">
-<h1 data-start="3676" data-end="3719"><strong data-start="3678" data-end="3719">7. Commands Learned (Quick Reference)</strong></h1>
-<pre class="overflow-visible! px-0!" data-start="3721" data-end="4051"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(--spacing(9)+var(--header-height))] @w-xl/main:top-9"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre!"><span><span>enable
+<hr data-start="3225" data-end="3228">
+<h2 data-start="3230" data-end="3249">6. Final Results</h2>
+<p data-start="3251" data-end="3387">✔ Same-VLAN, same-side traffic works<br data-start="3287" data-end="3290">
+✔ Same-VLAN, cross-campus works<br data-start="3321" data-end="3324">
+✔ Inter-VLAN routing works<br data-start="3350" data-end="3353">
+✔ All devices can ping all devices</p>
+<p data-start="3389" data-end="3511">The network achieved full end-to-end routing through the East-Core multilayer switch and West-Core pass-through switching.</p>
+<hr data-start="3513" data-end="3516">
+<h2 data-start="3518" data-end="3549">7. Useful Reference Commands</h2>
+<pre class="overflow-visible! px-0!" data-start="3551" data-end="3885"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(--spacing(9)+var(--header-height))] @w-xl/main:top-9"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-bash"><span><span><span class="hljs-built_in">enable</span></span><span>
 config t
 
 show vlan brief
@@ -63,43 +129,45 @@ show interfaces trunk
 show cdp neighbors
 show ip interface brief
 
-vlan </span><span><span class="hljs-attribute">X</span></span><span>
+vlan X
 name NAME
 
-interface range fa0/</span><span><span class="hljs-attribute">x</span></span><span>-</span><span><span class="hljs-attribute">y</span></span><span>
+interface range fa0/x-y
  switchport mode access
- switchport access vlan </span><span><span class="hljs-attribute">X</span></span><span>
+ switchport access vlan X
 
-interface fa0/</span><span><span class="hljs-attribute">x</span></span><span>
+interface fa0/x
  switchport mode trunk
- switchport trunk allowed vlan </span><span><span class="hljs-attribute">X</span></span><span>,</span><span><span class="hljs-attribute">Y</span></span><span>,Z
+ switchport trunk allowed vlan X,Y,Z
 
-interface vlan </span><span><span class="hljs-attribute">X</span></span><span>
- ip </span><span><span class="hljs-selector-tag">address</span></span><span> </span><span><span class="hljs-selector-tag">A</span></span><span><span class="hljs-selector-class">.B</span></span><span><span class="hljs-selector-class">.C</span></span><span><span class="hljs-selector-class">.D</span></span><span> </span><span><span class="hljs-attribute">MASK</span></span><span>
+interface vlan X
+ ip address A.B.C.D MASK
 
 ip routing
 </span></span></code></div></div></pre>
-<hr data-start="4053" data-end="4056">
-<h1 data-start="4058" data-end="4077"><strong data-start="4060" data-end="4077">8. Reflection</strong></h1>
-<p data-start="4079" data-end="4105">This lab helped reinforce:</p>
-<ul data-start="4107" data-end="4260">
-<li data-start="4107" data-end="4132">
-<p data-start="4109" data-end="4132">practical subnet sizing</p>
+<hr data-start="3887" data-end="3890">
+<h2 data-start="3892" data-end="3908">8. Reflection</h2>
+<p data-start="3910" data-end="3947">This lab reinforced understanding of:</p>
+<ul data-start="3949" data-end="4174">
+<li data-start="3949" data-end="3984">
+<p data-start="3951" data-end="3984">Subnet sizing &amp; host requirements</p>
 </li>
-<li data-start="4133" data-end="4158">
-<p data-start="4135" data-end="4158">VLAN access vs trunking</p>
+<li data-start="3985" data-end="4017">
+<p data-start="3987" data-end="4017">VLAN segmentation and security</p>
 </li>
-<li data-start="4159" data-end="4186">
-<p data-start="4161" data-end="4186">multilayer switch routing</p>
+<li data-start="4018" data-end="4060">
+<p data-start="4020" data-end="4060">Trunking behavior and allowed VLAN lists</p>
 </li>
-<li data-start="4187" data-end="4224">
-<p data-start="4189" data-end="4224">physical topology vs logical design</p>
+<li data-start="4061" data-end="4092">
+<p data-start="4063" data-end="4092">Layer 2 vs Layer 3 boundaries</p>
 </li>
-<li data-start="4225" data-end="4260">
-<p data-start="4227" data-end="4260">troubleshooting via show commands</p>
+<li data-start="4093" data-end="4138">
+<p data-start="4095" data-end="4138">Multilayer switching and inter-VLAN routing</p>
+</li>
+<li data-start="4139" data-end="4174">
+<p data-start="4141" data-end="4174">Troubleshooting via show commands</p>
 </li>
 </ul>
-<p data-start="4262" data-end="4453">The most important lesson was that VLAN + trunk consistency across all switches is critical, and missing VLANs or wrong ports will break communication even if routing is configured correctly.</p>
-<!--EndFragment-->
+<p data-start="4176" data-end="4337">Biggest lesson: VLAN consistency across core and edge switches is critical — a single missing VLAN or wrong port breaks communication even if routing is correct.</p><!--EndFragment-->
 </body>
 </html>
