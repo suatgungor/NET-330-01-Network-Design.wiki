@@ -14,7 +14,7 @@ The DHCP server was configured with a static IP address of 192.168.1.100. Two DH
 ### Verification
 The Foster PC successfully obtained an IP address in the 192.168.3.200 range via DHCP. Connectivity was verified by successfully pinging the DHCP server at 192.168.1.100 from the Foster PC.
 
-###Key Commands Used
+### Key Commands Used
 
 ```
 - ip address
