@@ -4,7 +4,7 @@ Subnet Design + VLANs + Trunking + Inter-VLAN Routing
 ---
 
 ## Date  
-01/27/2026 *(fill in)*
+01/27/2026
 
 ## Student  
 Suat Gungor
