@@ -8,7 +8,7 @@
 ## Objective
 Configure OSPF for a 4-router enterprise topology so the East PC can successfully communicate with the West PC.
 
-## Addressing Used (`X = 24`)
+## Addressing Used
 
 | Network | Address/Mask | Gateway |
 |---|---|---|
