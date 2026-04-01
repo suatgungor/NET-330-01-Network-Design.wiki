@@ -1,20 +1,5 @@
 # Lab 9-2 — BGP (Challenge 2)
----
-## Topology snapshot
-| Link | Subnet | Notes |
-|------|--------|--------|
-| Vermont ↔ Pacific | `192.168.1.0/30` | `.1` Vermont, `.2` Pacific |
-| Vermont ↔ BTV | `192.168.2.0/30` | `.1` Vermont, `.2` BTV |
-| Pacific ↔ Partner WAN | `192.168.3.0/30` | `.1` Pacific, `.2` Partner |
-| Pacific ↔ Customer WAN | `192.168.4.0/30` | `.1` Pacific, `.2` Customer |
-| AS | Organization |
-|----|----------------|
-| 3033 | Foster 202 (BTV) |
-| 1010 | Vermont ISP |
-| 2054 | Pacific ISP |
-| 34908 | Partner |
-| 5132 | Customer |
----
+
 ## BTV-Dist (multilayer switch)
 ```text
 configure terminal
@@ -44,7 +29,6 @@ router bgp 3033
 end
 copy running-config startup-config
 ```
-> **Note:** `Fa0/1` = link to Vermont if that matches your `.pkt`. **Challenge 1** OSPF on `Fa0/0` / serial stays as built in Lab 9-1.
 ---
 ## Vermont ISP (AS 1010)
 ```text
@@ -89,7 +73,6 @@ router bgp 2054
 end
 copy running-config startup-config
 ```
-> If **`clock rate`** fails on Pacific, set **`clock rate 128000`** on the **DCE** side of the serial link (often Customer).
 ---
 ## Partner router (AS 34908)
 ```text
@@ -123,29 +106,12 @@ end
 copy running-config startup-config
 ```
 ---
-## End hosts (Desktop → IP Configuration)
-| Host | Address | Gateway |
-|------|---------|---------|
-| Data Center station | `172.16.6.2/24` | `172.16.6.1` |
-| Customer PC | `10.200.24.2/24` | `10.200.24.1` |
----
 ## Verification
 ```text
 show ip bgp summary
 show ip bgp
 show ip route
 ```
-**Lab check:** Customer PC → `ping 172.16.6.2`
----
-## Concepts (one-liners)
-| Item | Purpose |
-|------|---------|
-| `ip route 0.0.0.0 0.0.0.0 192.168.2.1` | Default to Vermont (only on BTV per lab) |
-| `default-information originate` | Inject default into OSPF for Foster internal routers |
-| `neighbor x.x.x.x remote-as` | eBGP peer |
-| `redistribute ospf 1 subnets` | Bring OSPF prefixes into BGP (subnets often required in PT) |
-| `network … mask …` | Advertise prefix that exists in RIB; use for `172.16.5/6/20` if redistribution misses LANs |
-| `neighbor … next-hop-self` | Fix unreachable next-hop for downstream eBGP peers |
 ---
 ## Troubleshooting
 | Symptom | What to check |
