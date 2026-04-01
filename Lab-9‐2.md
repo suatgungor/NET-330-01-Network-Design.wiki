@@ -1,5 +1,4 @@
 # Lab 9-2 — BGP (Challenge 2)
-Quick reference: Foster 202 **OSPF** internally, **BGP** to Vermont → Pacific → Partner / Customer. **Only BTV-Router** uses static default to ISP.
 ---
 ## Topology snapshot
 | Link | Subnet | Notes |
